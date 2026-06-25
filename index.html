@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WoodCraft ERP - Sistem Terintegrasi Manufaktur Furniture</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for beautiful analytics charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Core Application CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- 1. LOGIN PAGE CONTAINER -->
+    <div id="login-container" class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fa-solid fa-couch"></i>
+                    <span>WoodCraft ERP</span>
+                </div>
+                <h2>Selamat Datang Kembali</h2>
+                <p>Silakan masuk ke akun ERP Anda</p>
+            </div>
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <label for="username"><i class="fa-solid fa-user"></i> Username</label>
+                    <input type="text" id="username" placeholder="Masukkan username Anda" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" placeholder="Masukkan password" required autocomplete="current-password">
+                        <button type="button" id="toggle-password" class="btn-icon">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="login-helper">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="remember-me">
+                        <span class="checkmark"></span>
+                        Ingat saya
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Masuk <i class="fa-solid fa-arrow-right-to-bracket"></i></button>
+            </form>
+            <div class="login-footer">
+                <p>Gunakan salah satu kredensial berikut untuk demo:</p>
+                <div class="demo-accounts">
+                    <span class="demo-badge" onclick="document.getElementById('username').value='pemilik'; document.getElementById('password').value='pemilik123'">pemilik (Pemilik)</span>
+                    <span class="demo-badge" onclick="document.getElementById('username').value='admin'; document.getElementById('password').value='admin123'">admin (Admin)</span>
+                    <span class="demo-badge" onclick="document.getElementById('username').value='gudang'; document.getElementById('password').value='gudang123'">gudang (Gudang)</span>
+                    <span class="demo-badge" onclick="document.getElementById('username').value='penjualan'; document.getElementById('password').value='penjualan123'">penjualan (Penjualan)</span>
+                    <span class="demo-badge" onclick="document.getElementById('username').value='keuangan'; document.getElementById('password').value='keuangan123'">keuangan (Keuangan)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN APP CONTAINER (HIDDEN ON LOGIN SCREEN) -->
+    <div id="app-container" class="app-wrapper hidden">
+        <!-- Sidebar Navigation -->
+        <aside id="app-sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fa-solid fa-couch text-primary"></i>
+                    <span>WoodCraft ERP</span>
+                </div>
+                <button id="close-sidebar" class="btn-icon mobile-only">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="avatar">
+                    <i class="fa-solid fa-circle-user"></i>
+                </div>
+                <div class="user-info">
+                    <h4 id="user-display-name">Nama User</h4>
+                    <span id="user-display-role" class="badge badge-role">Peran</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul id="sidebar-menu">
+                    <!-- Nav items will be loaded dynamically by JS based on user role -->
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="btn-logout">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span>Keluar Sistem</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-workspace">
+            <!-- Top Navbar -->
+            <header class="navbar">
+                <div class="navbar-left">
+                    <button id="toggle-sidebar" class="btn-icon">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 id="page-title" class="page-title">Dashboard</h1>
+                </div>
+
+                <div class="navbar-right">
+                    <!-- Alert Badge for Low Stock (Visible to Gudang and Pemilik) -->
+                    <div id="stock-alert-nav" class="stock-alert-wrapper hidden">
+                        <button id="btn-stock-alert" class="btn-icon alert-active" title="Notifikasi Stok Minimum">
+                            <i class="fa-solid fa-bell"></i>
+                            <span class="pulse-badge" id="stock-alert-count">0</span>
+                        </button>
+                    </div>
+
+                    <!-- Demo Role Switcher (Highly convenient for testing) -->
+                    <div class="role-switcher">
+                        <span class="switcher-label"><i class="fa-solid fa-user-gear"></i> Peran Demo:</span>
+                        <select id="role-select" class="form-control select-sm">
+                            <option value="pemilik">Pemilik (CEO)</option>
+                            <option value="admin">Administrator</option>
+                            <option value="gudang">Bagian Gudang</option>
+                            <option value="penjualan">Bagian Penjualan</option>
+                            <option value="keuangan">Bagian Keuangan</option>
+                        </select>
+                    </div>
+
+                    <!-- System Datetime (Real-time indicator) -->
+                    <div class="nav-datetime hide-mobile">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span id="nav-date">25 Jun 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Scrollable Page Content -->
+            <main class="content-container">
+                <div id="view-content">
+                    <!-- Dynamic views will render here -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 3. GLOBAL MODAL CONTAINER -->
+    <div id="modal-container" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">Judul Modal</h3>
+                <button id="modal-close" class="btn-icon"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Dynamic form fields injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Core App Scripts (Load as ES6 modules) -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
